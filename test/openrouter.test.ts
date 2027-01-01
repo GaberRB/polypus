@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { printModelsTable } from "../src/cli/commands/models.js";
 import {
   filterModels,
   fmtContext,
   fmtPrice,
+  listOpenRouterModels,
   type OpenRouterModel,
 } from "../src/core/providers/openrouter.js";
 
@@ -13,6 +15,8 @@ const M = (over: Partial<OpenRouterModel>): OpenRouterModel => ({
   completionPrice: 2,
   contextLength: 8000,
   supportsTools: true,
+  supportsVision: false,
+  popularity: 0,
   free: false,
   ...over,
 });
@@ -25,7 +29,57 @@ const models: OpenRouterModel[] = [
   M({ id: "e/auto", promptPrice: -1, supportsTools: true }),
 ];
 
+describe("listOpenRouterModels", () => {
+  it("uses image input, not the model name, image output or malformed metadata", async () => {
+    const data = [
+      { id: "a", architecture: { input_modalities: ["text", "image"] } },
+      { id: "vision", architecture: { input_modalities: ["text"], output_modalities: ["image"] } },
+      { id: "missing" },
+      { id: "empty", architecture: {} },
+      { id: "invalid", architecture: { input_modalities: "image" } },
+    ];
+    vi.stubGlobal("fetch", async () => Response.json({ data }));
+    try {
+      const catalog = await listOpenRouterModels();
+      expect(catalog.map((m) => m.supportsVision)).toEqual([true, false, false, false, false]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe("printModelsTable", () => {
+  it("shows image input independently of tool support", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      printModelsTable([
+        M({ id: "vision-only", supportsTools: false, supportsVision: true }),
+        M({ id: "tools-only" }),
+      ], 2, 2);
+      const lines = log.mock.calls.map(([line]) => String(line));
+      expect(lines.find((line) => line.includes("vision-only"))).toContain("🖼️");
+      const text = lines.find((line) => line.includes("tools-only"));
+      expect(text).toContain("🛠");
+      expect(text).not.toContain("🖼️");
+    } finally {
+      log.mockRestore();
+    }
+  });
+});
+
 describe("filterModels", () => {
+  it("combines vision with tool and price filters without changing the default", () => {
+    const catalog = [
+      M({ id: "text", free: true, promptPrice: 0, completionPrice: 0 }),
+      M({ id: "both", supportsVision: true }),
+      M({ id: "image", free: true, promptPrice: 0, completionPrice: 0, supportsTools: false, supportsVision: true }),
+    ];
+    expect(filterModels(catalog, { vision: "any" })).toEqual(filterModels(catalog, {}));
+    expect(filterModels(catalog, { vision: "vision", freeOnly: true }).map((m) => m.id)).toEqual(["image"]);
+    expect(filterModels(catalog, { vision: "vision", tools: "tools" }).map((m) => m.id)).toEqual(["both"]);
+    expect(filterModels(catalog, { vision: "no-vision" }).map((m) => m.id)).toEqual(["text"]);
+  });
+
   it("filters to tool-supporting models", () => {
     const out = filterModels(models, { tools: "tools" });
     expect(out.every((m) => m.supportsTools)).toBe(true);

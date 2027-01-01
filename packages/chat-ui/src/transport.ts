@@ -77,6 +77,7 @@ export interface OpenRouterModelInfo {
   completionPrice: number;
   contextLength: number;
   supportsTools: boolean;
+  supportsVision?: boolean;
   free: boolean;
 }
 

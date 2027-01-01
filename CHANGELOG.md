@@ -5,6 +5,12 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- OpenRouter models that accept image input now show 🖼️ in the CLI, wizard, desktop and VS Code pickers. Use `polypus models --vision` to filter the catalog. This does not enable image attachments in chat.
+
 ## [0.6.12] — 2026-07-02
 
 Correções e uma feature de segurança, todas descobertas por um benchmark diagnóstico

@@ -137,6 +137,7 @@ function buildProgram(): Command {
     .command("models")
     .option("--search <text>", t("cli.opt.search"))
     .option("--tools", t("cli.opt.toolsOnly"))
+    .option("--vision", t("cli.opt.visionOnly"))
     .option("--free", t("cli.opt.free"))
     .option("--max-price <usd>", t("cli.opt.maxPrice"))
     .option("--sort <order>", t("cli.opt.sort"))

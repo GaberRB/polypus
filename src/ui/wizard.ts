@@ -274,7 +274,7 @@ async function browseOpenRouter(): Promise<string | undefined> {
         ...results.slice(0, 40).map((m) => ({
           value: m.id,
           label: m.id,
-          hint: `${fmtPrice(m.promptPrice)}/${fmtPrice(m.completionPrice)}${m.supportsTools ? " · 🛠" : ""} · ${fmtContext(m.contextLength)}`,
+          hint: `${fmtPrice(m.promptPrice)}/${fmtPrice(m.completionPrice)}${m.supportsTools ? " · 🛠" : ""} · ${m.supportsVision ? "🖼️" : "—"} · ${fmtContext(m.contextLength)}`,
         })),
         { value: REFILTER, label: t("wizard.orRefilter") },
         { value: MANUAL, label: t("wizard.orManual") },
