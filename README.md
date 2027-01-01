@@ -121,7 +121,10 @@ Browse the OpenRouter catalog from the terminal:
 polypus models --tools --max-price 1 --sort price   # cheap models with tool support
 polypus models --search claude --sort price-desc     # all Claude models
 polypus models --free                                # free models only
+polypus models --vision --tools                      # image input and tool calling
 ```
+
+🖼️ means the model advertises image input on OpenRouter. This filter does not enable image attachments in chat.
 
 ### 🐝 Swarm (Parallel Agents)
 
@@ -147,7 +150,7 @@ Creates `agents.md` (auto-loaded into every agent's system prompt), `skills/` (f
 | `polypus init [--force]` | Scaffold `.poly/` workspace |
 | `polypus run [task]` | Run a task or open a REPL |
 | `polypus swarm <task>` | Split task across parallel agents |
-| `polypus models [--tools] [--free] [--max-price N]` | Browse OpenRouter catalog |
+| `polypus models [--tools] [--vision] [--free] [--max-price N]` | Browse OpenRouter catalog |
 | `polypus add-agent <name> --provider <p> --model <m>` | Register an agent |
 | `polypus list-agents` | List configured agents |
 
@@ -261,9 +264,11 @@ polypus init        # cria o workspace .poly/
 | `polypus init [--force]` | Cria o workspace `.poly/` |
 | `polypus run [tarefa]` | Executa uma tarefa ou abre o REPL |
 | `polypus swarm <tarefa>` | Divide a tarefa entre agentes paralelos |
-| `polypus models [--tools] [--free] [--max-price N]` | Navega no catálogo do OpenRouter |
+| `polypus models [--tools] [--vision] [--free] [--max-price N]` | Navega no catálogo do OpenRouter |
 | `polypus add-agent <nome> --provider <p> --model <m>` | Registra um agente |
 | `polypus list-agents` | Lista agentes configurados |
+
+Use `polypus models --vision --tools` para listar modelos que aceitam imagens (🖼️) e chamadas de ferramentas. O indicador descreve o catálogo do OpenRouter. O chat ainda não aceita anexos de imagem.
 
 ---
 
@@ -343,7 +348,7 @@ polypus run "在 src/server.ts 中创建一个带 /health 路由的 Fastify 服�
 | `polypus init [--force]` | 初始化 `.poly/` 工作区 |
 | `polypus run [任务]` | 执行任务或打开 REPL |
 | `polypus swarm <任务>` | 将任务拆分给多个并行代理 |
-| `polypus models [--tools] [--free] [--max-price N]` | 浏览 OpenRouter 模型目录 |
+| `polypus models [--tools] [--vision] [--free] [--max-price N]` | 浏览 OpenRouter 模型目录 |
 | `polypus add-agent <名称> --provider <p> --model <m>` | 注册代理 |
 | `polypus list-agents` | 列出已配置的代理 |
 

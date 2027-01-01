@@ -137,6 +137,7 @@ export function ModelPicker({ onPick, onClose }: { onPick: (id: string) => void;
                     <span className="model-id">{m.id}</span>
                     <span className="model-meta muted">
                       {m.supportsTools ? "🛠 " : ""}
+                      {m.supportsVision ? "🖼️ " : "— "}
                       {fmtPrice(m.promptPrice)}/{fmtPrice(m.completionPrice)} · {fmtContext(m.contextLength)}
                     </span>
                   </button>

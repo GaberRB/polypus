@@ -81,6 +81,7 @@ export function ModelBrowser({
                 <span className={`model-tools${m.supportsTools ? " model-tools--yes" : ""}`} aria-hidden>
                   {m.supportsTools ? "🛠" : "—"}
                 </span>
+                <span>{m.supportsVision ? "🖼️" : "—"}</span>
                 <span className="model-name">{m.name}</span>
                 <span className="model-meta">
                   <span className={m.free ? "model-free" : "model-price"}>

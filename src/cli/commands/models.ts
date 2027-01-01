@@ -14,6 +14,7 @@ import { t } from "../../core/i18n/index.js";
 export interface ModelsCliOptions {
   search?: string;
   tools?: boolean;
+  vision?: boolean;
   free?: boolean;
   maxPrice?: string;
   minPopularity?: string;
@@ -45,6 +46,7 @@ export async function models(opts: ModelsCliOptions): Promise<void> {
   const filtered = filterModels(all, {
     search: opts.search,
     tools: opts.tools ? "tools" : "any",
+    vision: opts.vision ? "vision" : "any",
     freeOnly: Boolean(opts.free),
     maxPrice: opts.maxPrice !== undefined ? Number(opts.maxPrice) : undefined,
     minPopularity: opts.minPopularity !== undefined ? Number(opts.minPopularity) : undefined,
@@ -71,6 +73,7 @@ export function printModelsTable(models: OpenRouterModel[], limit: number, total
   console.log(
     "  " +
       pc.dim(t("models.colTools").padEnd(6)) +
+      pc.dim(t("models.colVision").padEnd(8)) +
       pc.dim(t("models.colPrice").padEnd(16)) +
       pc.dim(t("models.colCtx").padEnd(9)) +
       pc.dim(t("models.colModel")),
@@ -83,10 +86,11 @@ export function printModelsTable(models: OpenRouterModel[], limit: number, total
 
 function modelRow(m: OpenRouterModel): string {
   const tools = m.supportsTools ? pc.green("🛠".padEnd(5)) : pc.dim("—".padEnd(5));
+  const vision = m.supportsVision ? pc.green("🖼️      ") : pc.dim("—       ");
   const price = `${fmtPrice(m.promptPrice)}/${fmtPrice(m.completionPrice)}`;
   const priceColored = (m.free ? pc.green : pc.yellow)(price.padEnd(16));
   const ctx = pc.cyan(fmtContext(m.contextLength).padEnd(9));
-  return `${tools} ${priceColored}${ctx}${pc.bold(m.id)}`;
+  return `${tools} ${vision}${priceColored}${ctx}${pc.bold(m.id)}`;
 }
 
 /** Best-effort OpenRouter key: env first, then a configured openrouter agent. */

@@ -12,6 +12,7 @@ export interface OpenRouterModel {
   contextLength: number;
   /** True when the model advertises native tool/function-calling. */
   supportsTools: boolean;
+  supportsVision: boolean;
   /** True when both prompt and completion are free. */
   free: boolean;
   /** Popularity score of the model. */
@@ -25,6 +26,7 @@ interface RawModel {
   context_length?: number;
   pricing?: { prompt?: string; completion?: string };
   supported_parameters?: string[];
+  architecture?: { input_modalities?: string[] };
 }
 
 /**
@@ -51,6 +53,7 @@ export async function listOpenRouterModels(
 }
 
 function normalize(m: RawModel): OpenRouterModel {
+  const inputs = m.architecture?.input_modalities;
   const promptPrice = toPerMillion(m.pricing?.prompt);
   const completionPrice = toPerMillion(m.pricing?.completion);
   return {
@@ -60,6 +63,7 @@ function normalize(m: RawModel): OpenRouterModel {
     completionPrice,
     contextLength: m.context_length ?? 0,
     supportsTools: (m.supported_parameters ?? []).includes("tools"),
+    supportsVision: Array.isArray(inputs) && inputs.includes("image"),
     free: promptPrice === 0 && completionPrice === 0,
     popularity: m.popularity ?? 0, // Default to 0 if not provided
   };
@@ -77,6 +81,7 @@ export interface ModelFilter {
   search?: string;
   /** "any" | "tools" (only with tools) | "no-tools" (only without). */
   tools?: "any" | "tools" | "no-tools";
+  vision?: "any" | "vision" | "no-vision";
   freeOnly?: boolean;
   /** Max prompt price in USD per 1M tokens. */
   maxPrice?: number;
@@ -94,6 +99,8 @@ export function filterModels(models: OpenRouterModel[], f: ModelFilter): OpenRou
     }
     if (f.tools === "tools" && !m.supportsTools) return false;
     if (f.tools === "no-tools" && m.supportsTools) return false;
+    if (f.vision === "vision" && !m.supportsVision) return false;
+    if (f.vision === "no-vision" && m.supportsVision) return false;
     if (f.freeOnly && !m.free) return false;
     // Negative price = variable/"auto" router pricing → excluded when capping price.
     if (f.maxPrice !== undefined && (m.promptPrice < 0 || m.promptPrice > f.maxPrice)) return false;
